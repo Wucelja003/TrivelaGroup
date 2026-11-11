@@ -28,7 +28,13 @@ import {
 } from "./lib/analytics";
 /* Vercel Analytics — meri posete BEZ kolacica, pa mu ne treba pristanak.
    Radi samo na Vercel-u (lokalno je mrtav), i mora da bude ukljucen u
-   Vercel nalogu: Project -> Analytics -> Enable Web Analytics. */
+   Vercel nalogu: Project -> Analytics -> Enable Web Analytics.
+
+   PAZI NA vercel.json: SPA pravilo mora da IZUZME /_vercel/* iz preusmerenja
+   na index.html. Dok je stajalo "source": "/(.*)", ruta
+   /_vercel/insights/script.js je vracala index.html, skripta je pucala kao
+   "Unexpected token '<'", i statistika je ostajala prazna iako je sve ostalo
+   bilo ispravno postavljeno. */
 import { Analytics } from "@vercel/analytics/react";
 import Home from "./Pages/Home";
 /* Sve strane osim landinga su lazy — svaka ide u svoj chunk, pa glavni bundle

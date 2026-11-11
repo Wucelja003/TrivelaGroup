@@ -70,6 +70,51 @@ const sr: Messages = {
     decline: "Ne, hvala",
   },
 
+  /* Vodič kroz sajt (maskota + chat) — isti ključevi kao u en.ts. */
+  chat: {
+    title: "Trivela vodič",
+    subtitle: "Tu sam da pokažem put",
+    typing: "Kuca…",
+    open: "Otvori vodiča",
+    close: "Zatvori vodiča",
+    greeting: "Treba li pomoć?",
+    yes: "Može, hvala",
+    no: "Ne sada",
+    placeholder: "Pitaj me nešto…",
+    send: "Pošalji",
+    answers: {
+      start:
+        "Ćao! Ja sam Trivela strelica. Sajt znam napamet — šta tražiš?",
+      work: "Mi smo butik sportska agencija iz Beograda. Gradimo brendove sportista kroz sadržaj, PR i marketing — isto radimo i za klubove i za kompanije.",
+      drop: "Trivela Drop je naša prodavnica: maskice inspirisane sportistima, u ograničenim serijama. Možeš i da pošalješ svoju sliku, pa od nje napravimo maskicu.",
+      delivery:
+        "Maskice stižu za 5–7 radnih dana, za sada samo unutar Srbije. Online plaćanja još nema — ti pošalješ porudžbinu, mi je potvrdimo mejlom i tu se dogovorimo za ostalo. Uz svaku maskicu ide i poklon kutija, ako hoćeš.",
+      business:
+        "Trivela Business je isti zanat za kompanije: društvene mreže, PR i mediji, marketing i brending. Tri paketa za početak — Standard, Premium i Elite.",
+      human: "Naravno. Napiši nam par redova kroz formu i odgovaramo u roku od 24 sata — nikad šablonskim mejlom.",
+      unknown:
+        "Ja sam jednostavan vodič, pa to ne umem. Izaberi neku temu ispod, ili te spajam sa čovekom.",
+    },
+    options: {
+      work: "Šta radite?",
+      drop: "Maskice",
+      business: "Za kompanije",
+      human: "Hoću čoveka",
+      gallery: "Pogledaj galeriju",
+      about: "Naša priča",
+      whatWeDo: "Šta radimo",
+      shop: "Otvori prodavnicu",
+      custom: "Maskica po meri",
+      delivery: "Dostava i plaćanje",
+      businessPage: "Trivela Business",
+      packages: "Pogledaj pakete",
+      contact: "Otvori formu",
+      email: "Piši nam",
+      instagram: "Instagram",
+      back: "Nešto drugo",
+    },
+  },
+
   seo: {
     home: {
       title: "Trivela Group",
@@ -207,22 +252,13 @@ const sr: Messages = {
         football: "Fudbaler",
         lessortWife: "Supruga Mathiasa Lessorta",
       },
-      allCases: "Sve maskice",
+      customTitle: "Trivela custom modeli",
       newBadge: "Novo",
       onlyNew: "Novo u ponudi ({{n}})",
       // 1 proizvod · 2–4 proizvoda · 5+ proizvoda (21 proizvod, 22 proizvoda...)
       productCount_one: "{{count}} proizvod",
       productCount_few: "{{count}} proizvoda",
       productCount_other: "{{count}} proizvoda",
-      sortBy: "Sortiraj po",
-      collections: "Kolekcije",
-      sort: {
-        newest: "Najnovije prvo",
-        az: "Naziv: A – Z",
-        za: "Naziv: Z – A",
-        priceAsc: "Cena: od najniže",
-        priceDesc: "Cena: od najviše",
-      },
       addToCart: "Dodaj {{name}} u korpu",
       loadFailed: "Učitavanje proizvoda nije uspelo: {{error}}",
     },

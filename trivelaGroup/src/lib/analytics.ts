@@ -1,19 +1,3 @@
-/*
- * Google Analytics 4 — merenje sa pristankom (Consent Mode v2).
- *
- * KAKO RADI:
- *  - ID stoji u .env kao VITE_GA_ID (npr. G-XXXXXXXXXX). Ako ga nema,
- *    analitika se NE ucitava uopste — nema skripte, nema trake za pristanak.
- *  - Pre bilo kakvog merenja saljemo "consent default: denied", pa Google ne
- *    sme da postavi kolacic dok posetilac ne klikne Prihvatam.
- *  - Posete salje sam sajt (send_page_view: false), jer je ovo SPA — Google
- *    ne vidi promenu strane kroz react-router.
- *
- * ZASTO NEMA REZIMA BEZ KOLACICA: GA4 sa analytics_storage "denied" salje
- * samo signale pristanka — izvestaji ostaju prazni i Google javlja "Data
- * collection isn't active". Da bi brojke postojale, posetilac mora da
- * prihvati. Zato traka za pristanak nije ukras nego uslov.
- */
 
 const GA_ID = import.meta.env.VITE_GA_ID as string | undefined;
 const STORAGE_KEY = "trivela.consent";
@@ -41,14 +25,6 @@ export function readConsent(): Consent | null {
     return null;
   }
 }
-
-/*
- * PAZI NA OBLIK: gtag.js prihvata komandu SAMO kao `arguments` objekat.
- * Ako se gurne obican niz — dataLayer.push(["config", ...]) — komanda se
- * tiho ignorise: nema greske u konzoli, kontejner se ucita, ali se nijedan
- * zahtev ne posalje i GA4 javlja "Data collection isn't active".
- * Zato ovde stoji `function` sa `arguments`, a ne strelica sa rest-om.
- */
 const push = function (this: void) {
   window.dataLayer = window.dataLayer || [];
   // eslint-disable-next-line prefer-rest-params

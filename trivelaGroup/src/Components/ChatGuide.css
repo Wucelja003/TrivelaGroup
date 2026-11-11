@@ -1,0 +1,406 @@
+/* Vodic kroz sajt (maskota + chat).
+
+   Stoji dole DESNO, iznad prekidaca jezika: prekidac je na 1rem od dna i
+   visok je ~2.6rem, pa maskota krece od 3.4rem navise i njih dvoje se nikad
+   ne preklapaju.
+
+   z-index 54: ispod prekidaca jezika (55) i trake za kolacice (56), pa i
+   ispod fioke korpe (60), menija (70) i intro zavese (100) — kad se bilo sta
+   od toga otvori, vodic treba da ostane ispod, a ne da lebdi preko.
+
+   Boje se ne pisu u komponentama nego ovde, po temi strane (html[data-page]),
+   isto kao traka za kolacice: Group = zelena na tegetu, Drop = ledena na
+   beloj, Business = zlatna na tamnoj. */
+
+.cg {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 3.4rem);
+  z-index: 54;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.6rem;
+  pointer-events: none;
+
+  /* Trivela Group (podrazumevano) */
+  --chat-body: #96ff00;
+  --chat-leg: #76cc00;
+  --chat-ink: #01072d;
+  --chat-surface: rgba(1, 7, 45, 0.92);
+  --chat-line: rgba(150, 255, 0, 0.28);
+  --chat-text: rgba(255, 255, 255, 0.88);
+  --chat-muted: rgba(255, 255, 255, 0.5);
+  --chat-bot: rgba(255, 255, 255, 0.07);
+  --chat-user: #96ff00;
+  --chat-user-ink: #01072d;
+  --chat-glow: rgba(150, 255, 0, 0.38);
+}
+
+/* --- Trivela Drop: bela strana, zelena bi se izgubila --- */
+html[data-page="drop"] .cg {
+  --chat-body: #7cc4ff;
+  --chat-leg: #4ea5ec;
+  --chat-ink: #08226c;
+  --chat-surface: rgba(255, 255, 255, 0.96);
+  --chat-line: rgba(8, 34, 108, 0.16);
+  --chat-text: rgba(8, 34, 108, 0.88);
+  --chat-muted: rgba(8, 34, 108, 0.55);
+  --chat-bot: rgba(8, 34, 108, 0.07);
+  --chat-user: #08226c;
+  --chat-user-ink: #ffffff;
+  --chat-glow: rgba(124, 196, 255, 0.5);
+}
+
+/* --- Trivela Business: zlatni akcenat na tamnoj --- */
+html[data-page="business"] .cg {
+  --chat-body: #d4af37;
+  --chat-leg: #a8802a;
+  --chat-ink: #2a1e02;
+  --chat-surface: rgba(20, 23, 26, 0.94);
+  --chat-line: rgba(212, 175, 55, 0.32);
+  --chat-glow: rgba(212, 175, 55, 0.35);
+  --chat-user: #d4af37;
+  --chat-user-ink: #2a1e02;
+}
+
+/* ---------------- maskota ---------------- */
+
+.cg-stage {
+  position: relative;
+  pointer-events: none;
+}
+
+.cg-mascot {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.45))
+    drop-shadow(0 0 16px var(--chat-glow));
+}
+.cg-mascot:focus-visible {
+  outline: 2px solid var(--chat-body);
+  outline-offset: 6px;
+  border-radius: 0.75rem;
+}
+/* Dok juri preko ekrana nije dugme. */
+.cg-mascot[data-running] {
+  pointer-events: none;
+}
+
+.cg-ball {
+  position: absolute;
+  left: 0;
+  bottom: 5px;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
+}
+
+/* Prasina ispod nogica */
+.cg-dust {
+  position: absolute;
+  left: 12px;
+  bottom: 2px;
+  pointer-events: none;
+}
+.cg-dust span {
+  position: absolute;
+  display: block;
+  border-radius: 1px;
+  background: var(--chat-body);
+}
+
+/* ---------------- oblacic sa pitanjem ---------------- */
+
+.cg-bubble {
+  pointer-events: auto;
+  max-width: min(17rem, calc(100vw - 2rem));
+  margin-right: 0.4rem;
+  padding: 0.85rem 1rem 0.9rem;
+  border-radius: 1rem 1rem 0.35rem 1rem;
+  background: var(--chat-surface);
+  border: 1px solid var(--chat-line);
+  color: var(--chat-text);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow:
+    0 18px 40px -14px rgba(0, 0, 0, 0.7),
+    0 0 30px -12px var(--chat-glow);
+}
+
+.cg-bubble-text {
+  margin: 0;
+  min-height: 1.4em;
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.cg-bubble-actions {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+}
+
+.cg-yes,
+.cg-no {
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.cg-yes {
+  background: var(--chat-user);
+  color: var(--chat-user-ink);
+}
+.cg-no {
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--chat-line);
+}
+.cg-no:hover {
+  color: var(--chat-body);
+}
+
+/* ---------------- razgovor ---------------- */
+
+.cg-panel {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  width: min(22.5rem, calc(100vw - 2rem));
+  height: min(27rem, 58svh);
+  overflow: hidden;
+  border-radius: 1.25rem;
+  background: var(--chat-surface);
+  border: 1px solid var(--chat-line);
+  color: var(--chat-text);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow:
+    0 30px 70px -20px rgba(0, 0, 0, 0.8),
+    0 0 40px -14px var(--chat-glow);
+  transform-origin: bottom right;
+}
+
+.cg-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 0.7rem 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--chat-line);
+}
+.cg-head-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.cg-head-title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.cg-head-sub {
+  margin: 0.1rem 0 0;
+  font-size: 0.74rem;
+  color: var(--chat-muted);
+}
+
+.cg-x {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.6rem;
+  cursor: pointer;
+  color: var(--chat-muted);
+  background: var(--chat-bot);
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+.cg-x:hover {
+  color: var(--chat-text);
+}
+.cg-x svg {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.cg-log {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+  padding: 0.9rem;
+  scrollbar-width: thin;
+}
+
+.cg-msg {
+  margin: 0;
+  max-width: 85%;
+  padding: 0.55rem 0.8rem;
+  border-radius: 0.9rem;
+  font-size: 0.87rem;
+  line-height: 1.45;
+}
+.cg-msg--bot {
+  background: var(--chat-bot);
+  border-bottom-left-radius: 0.3rem;
+}
+.cg-msg--user {
+  align-self: flex-end;
+  background: var(--chat-user);
+  color: var(--chat-user-ink);
+  font-weight: 600;
+  border-bottom-right-radius: 0.3rem;
+}
+
+/* Tri tackice dok vodic "kuca" */
+.cg-dots {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.7rem 0.8rem;
+}
+.cg-dots span {
+  width: 0.38rem;
+  height: 0.38rem;
+  border-radius: 50%;
+  background: var(--chat-body);
+  animation: cg-dot 1.1s infinite ease-in-out;
+}
+.cg-dots span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.cg-dots span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes cg-dot {
+  0%,
+  70%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.35;
+  }
+  35% {
+    transform: translateY(-0.25rem);
+    opacity: 1;
+  }
+}
+
+.cg-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding-top: 0.2rem;
+}
+
+.cg-chip {
+  padding: 0.45rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--chat-line);
+  background: var(--chat-bot);
+  color: inherit;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.15;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+.cg-chip:hover {
+  border-color: var(--chat-body);
+  color: var(--chat-body);
+}
+/* Dugme koje VODI negde (strana, mejl) nosi boju brenda. */
+.cg-chip--go {
+  background: var(--chat-user);
+  border-color: transparent;
+  color: var(--chat-user-ink);
+}
+.cg-chip--go:hover {
+  color: var(--chat-user-ink);
+  filter: brightness(1.08);
+}
+
+.cg-form {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem;
+  border-top: 1px solid var(--chat-line);
+}
+
+.cg-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--chat-line);
+  background: var(--chat-bot);
+  color: inherit;
+  font-family: inherit;
+  font-size: 0.85rem;
+  outline: none;
+}
+.cg-input::placeholder {
+  color: var(--chat-muted);
+}
+.cg-input:focus {
+  border-color: var(--chat-body);
+}
+
+.cg-send {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.7rem;
+  cursor: pointer;
+  background: var(--chat-user);
+  color: var(--chat-user-ink);
+  transition: opacity 0.2s ease;
+}
+.cg-send:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.cg-send svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+/* Na telefonu razgovor uzima vise visine — manje je prostora, a i jedino je
+   sto se tada gleda. */
+@media (max-width: 480px) {
+  .cg-panel {
+    height: min(30rem, 66svh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cg-dots span {
+    animation: none;
+  }
+}

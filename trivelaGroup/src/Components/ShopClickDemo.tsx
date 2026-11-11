@@ -121,7 +121,7 @@ export default function ShopClickDemo() {
         >
           <div className="mb-3 flex items-center justify-between">
             <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-mastilo/45">
-              {t("drop.shop.allCases")}
+              {t("drop.shop.customTitle")}
             </span>
             <span className="text-[10px] font-medium text-mastilo/35">
               {t("drop.shop.productCount", { count: CASES.length })}

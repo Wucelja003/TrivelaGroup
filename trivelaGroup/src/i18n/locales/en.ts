@@ -80,6 +80,53 @@ const en = {
     decline: "Decline",
   },
 
+  /* Vodic kroz sajt (maskota + chat). `answers` i `options` su kljucevi iz
+     data/chatGuide.ts — ako se tamo doda cvor ili dugme, tekst mora i ovde
+     i u srpskom, inace puca build. */
+  chat: {
+    title: "Trivela guide",
+    subtitle: "Here to point the way",
+    typing: "Typing…",
+    open: "Open the guide",
+    close: "Close the guide",
+    greeting: "Need any help?",
+    yes: "Yes, please",
+    no: "Not now",
+    placeholder: "Ask me something…",
+    send: "Send",
+    answers: {
+      start:
+        "Hi! I'm the Trivela arrow. I know this site by heart — what are you after?",
+      work: "We're a boutique sports agency from Belgrade. We build athlete brands through content, PR and marketing — and we do the same for clubs and companies.",
+      drop: "Trivela Drop is our shop: athlete-inspired phone cases in limited editions. You can also send your own photo and we'll make a case out of it.",
+      delivery:
+        "Cases ship in 5–7 business days, within Serbia for now. There's no online payment yet — you place the order, we confirm it by email and sort the rest there. A gift box can be added to any case.",
+      business:
+        "Trivela Business is the same craft for companies: social media, PR & media, marketing & branding. Three packages to start from — Standard, Premium and Elite.",
+      human: "Of course. Send us a few lines through the form and we answer within 24 hours — never with a templated email.",
+      unknown:
+        "I'm a simple guide, so that one is above me. Pick a topic below, or let me put you in touch with a person.",
+    },
+    options: {
+      work: "What do you do?",
+      drop: "Phone cases",
+      business: "For companies",
+      human: "Talk to a person",
+      gallery: "See the gallery",
+      about: "Our story",
+      whatWeDo: "What we do",
+      shop: "Open the shop",
+      custom: "Custom case",
+      delivery: "Delivery & payment",
+      businessPage: "Trivela Business",
+      packages: "See the packages",
+      contact: "Open the form",
+      email: "Email us",
+      instagram: "Instagram",
+      back: "Something else",
+    },
+  },
+
   seo: {
     home: {
       title: "Trivela Group",
@@ -220,7 +267,8 @@ const en = {
         football: "Football Player",
         lessortWife: "Mathias Lessort's wife",
       },
-      allCases: "All cases",
+      // Naslov spiska maskica na /drop (i u maketi prodavnice u uputstvu).
+      customTitle: "Custom models by Trivela",
       newBadge: "New",
       onlyNew: "New arrivals ({{n}})",
       // Mnozina: i18next bira _one/_few/_other po jeziku. Engleski nikad ne
@@ -228,15 +276,6 @@ const en = {
       productCount_one: "{{count}} product",
       productCount_few: "{{count}} products",
       productCount_other: "{{count}} products",
-      sortBy: "Sort by",
-      collections: "Collections",
-      sort: {
-        newest: "Newest first",
-        az: "Name: A – Z",
-        za: "Name: Z – A",
-        priceAsc: "Price: low to high",
-        priceDesc: "Price: high to low",
-      },
       addToCart: "Add {{name}} to cart",
       loadFailed: "Failed to load products: {{error}}",
     },

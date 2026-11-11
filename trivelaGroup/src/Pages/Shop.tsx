@@ -1,12 +1,8 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import {
-  formatPrice,
-  type CaseItem,
-  type CollectionName,
-} from "../data/cases";
-import { useCases, useCollections } from "../data/useCases";
+import { formatPrice, type CaseItem } from "../data/cases";
+import { useCases } from "../data/useCases";
 import { useCart } from "../context/CartContext";
 import DropHero from "../Components/DropHero";
 import CustomCase from "../Components/CustomCase";
@@ -37,37 +33,7 @@ const DROP_PLAYERS: { img: string; name: string; role: PlayerRole }[] = [
   { img: "/TrivelaGroupPhotos/AndrijaMaksimovicPhoto.jpg", name: "Andrija Maksimović", role: "football" },
 ];
 
-type SortKey = "new" | "az" | "za" | "price-asc" | "price-desc";
-
-/* Labela je kljuc u drop.shop.sort (vrednost sortiranja ostaje ista). */
-const sortOptions: {
-  key: SortKey;
-  label: "newest" | "az" | "za" | "priceAsc" | "priceDesc";
-}[] = [
-  { key: "new", label: "newest" },
-  { key: "az", label: "az" },
-  { key: "za", label: "za" },
-  { key: "price-asc", label: "priceAsc" },
-  { key: "price-desc", label: "priceDesc" },
-];
-
 /* ---------- Icons ---------- */
-function Chevron({ open }: { open: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={`h-4 w-4 transition-transform duration-300 ${open ? "rotate-180" : ""}`}
-    >
-      <path d="m6 9 6 6 6-6" />
-    </svg>
-  );
-}
-
 function CartIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
     <svg
@@ -178,6 +144,15 @@ function ShopCard({ item, index }: { item: CaseItem; index: number }) {
       className="shop-anim group"
       style={{ animationDelay: `${index * 45}ms` }}
     >
+      {/* Lebdenje: svaka maskica ima svoj tempo i svoje kasnjenje, pa se ceo
+          spisak ne klati u isti takt kao jedno telo. */}
+      <div
+        className="shop-float"
+        style={{
+          animationDelay: `${(index % 5) * 0.6}s`,
+          animationDuration: `${5.2 + (index % 3) * 0.8}s`,
+        }}
+      >
       <Link
         to={`/drop/${item.id}`}
         className="relative block aspect-[9/16] overflow-hidden rounded-2xl border border-mastilo/12 transition-all duration-500 group-hover:border-ledena/40 group-hover:shadow-[0_0_40px_rgba(124,196,255,0.15)]"
@@ -233,117 +208,8 @@ function ShopCard({ item, index }: { item: CaseItem; index: number }) {
           <AddToCart item={item} />
         </div>
       </div>
+      </div>
     </article>
-  );
-}
-
-/* ---------- Sidebar ---------- */
-function Sidebar({
-  sort,
-  setSort,
-  selected,
-  toggleCollection,
-  collectionsOpen,
-  setCollectionsOpen,
-  collectionList,
-}: {
-  sort: SortKey;
-  setSort: (s: SortKey) => void;
-  selected: CollectionName[];
-  toggleCollection: (c: CollectionName) => void;
-  collectionsOpen: boolean;
-  setCollectionsOpen: (v: boolean) => void;
-  collectionList: CollectionName[];
-}) {
-  const { t } = useTranslation();
-  const sortLabel = t("drop.shop.sort", { returnObjects: true });
-  return (
-    <aside className="shop-side h-fit lg:sticky lg:top-24">
-      {/* Sort */}
-      <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-mastilo">
-        {t("drop.shop.sortBy")}
-      </div>
-      <div className="mt-5 flex flex-col gap-1">
-        {sortOptions.map((o) => {
-          const active = sort === o.key;
-          return (
-            <button
-              key={o.key}
-              type="button"
-              onClick={() => setSort(o.key)}
-              className="group/opt flex items-center gap-3 py-1.5 text-left"
-            >
-              <span
-                className={`flex h-4 w-4 items-center justify-center rounded-full border transition-all duration-300 ${
-                  active ? "border-ledena" : "border-mastilo/25 group-hover/opt:border-mastilo/45"
-                }`}
-              >
-                <span
-                  className={`h-2 w-2 rounded-full bg-ledena transition-transform duration-300 ${
-                    active ? "scale-100" : "scale-0"
-                  }`}
-                />
-              </span>
-              <span
-                className={`text-sm transition-colors duration-200 ${
-                  active ? "text-mastilo" : "text-mastilo/70 group-hover/opt:text-mastilo/80"
-                }`}
-              >
-                {sortLabel[o.label]}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="my-7 h-px w-full bg-mastilo/8" />
-
-      {/* Collections dropdown */}
-      <button
-        type="button"
-        onClick={() => setCollectionsOpen(!collectionsOpen)}
-        className="flex w-full items-center justify-between text-[11px] font-semibold uppercase tracking-[0.2em] text-mastilo"
-      >
-        {t("drop.shop.collections")}
-        <Chevron open={collectionsOpen} />
-      </button>
-
-      <div className={`shop-collapse mt-1 ${collectionsOpen ? "open" : ""}`}>
-        <div>
-          <div className="flex flex-col gap-1 pt-4">
-            {collectionList.map((c) => {
-              const checked = selected.includes(c);
-              return (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => toggleCollection(c)}
-                  className="group/col flex items-center gap-3 py-1.5 text-left"
-                >
-                  <span
-                    className={`flex h-4.5 w-4.5 items-center justify-center rounded-[5px] border transition-all duration-300 ${
-                      checked
-                        ? "border-ledena bg-ledena text-ledena-ink"
-                        : "border-mastilo/25 text-transparent group-hover/col:border-mastilo/45"
-                    }`}
-                    style={{ height: "18px", width: "18px" }}
-                  >
-                    <Check className="h-3 w-3" />
-                  </span>
-                  <span
-                    className={`text-sm transition-colors duration-200 ${
-                      checked ? "text-mastilo" : "text-mastilo/70 group-hover/col:text-mastilo/80"
-                    }`}
-                  >
-                    {c}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-    </aside>
   );
 }
 
@@ -362,47 +228,21 @@ export default function Shop() {
     role: roleLabel[p.role],
   }));
   const { cases, loading, error, fallback } = useCases();
-  const collectionList = useCollections();
-  /* Podrazumevano najnovije — nove maskice su ono sto ljudi traze. */
-  const [sort, setSort] = useState<SortKey>("new");
-  const [selected, setSelected] = useState<CollectionName[]>([]);
-  /* Dugme "Samo novo" iznad spiska */
+  /* Dugme "Samo novo" iznad spiska — jedino sto je ostalo od filtera. */
   const [onlyNew, setOnlyNew] = useState(false);
-  const [collectionsOpen, setCollectionsOpen] = useState(true);
-
-  const toggleCollection = (c: CollectionName) =>
-    setSelected((prev) =>
-      prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]
-    );
 
   const newCount = useMemo(() => cases.filter((c) => c.isNew).length, [cases]);
 
+  /* Bez bocnog filtera: spisak uvek ide od najnovije maskice nanize.
+     Bez datuma (statican fallback) redosled ostaje kakav je stigao. */
   const visible = useMemo(() => {
-    let list =
-      selected.length === 0
-        ? [...cases]
-        : cases.filter((c) => selected.includes(c.collection));
-    if (onlyNew) list = list.filter((c) => c.isNew);
-    list.sort((a, b) => {
-      switch (sort) {
-        /* Bez datuma (statican fallback) redosled ostaje kakav je stigao */
-        case "new":
-          return (
-            new Date(b.createdAt ?? 0).getTime() -
-            new Date(a.createdAt ?? 0).getTime()
-          );
-        case "az":
-          return a.name.localeCompare(b.name);
-        case "za":
-          return b.name.localeCompare(a.name);
-        case "price-asc":
-          return a.price - b.price;
-        case "price-desc":
-          return b.price - a.price;
-      }
-    });
-    return list;
-  }, [sort, selected, cases, onlyNew]);
+    const list = onlyNew ? cases.filter((c) => c.isNew) : [...cases];
+    return list.sort(
+      (a, b) =>
+        new Date(b.createdAt ?? 0).getTime() -
+        new Date(a.createdAt ?? 0).getTime(),
+    );
+  }, [cases, onlyNew]);
 
   return (
     <>
@@ -425,15 +265,20 @@ export default function Shop() {
         </div>
       </section>
 
+      {/* Maskica po meri, pa uputstvo kako se naručuje — tek posle toga
+          spisak gotovih modela. Kupac prvo vidi šta sve može da dobije. */}
+      <CustomCase />
+      <TrivelaJourney />
+
       <section id="drop-grid" className="min-h-screen px-5 pb-16 pt-16 sm:px-8 sm:pb-20 sm:pt-20">
       <div className="mx-auto max-w-7xl">
-        {/* Header */}
-        <div className="mb-12">
+        {/* Header — sve na sredini, posto vise nema bocnog filtera */}
+        <div className="mb-12 text-center">
           <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-mastilo">
             Trivela Drop
           </span>
           <h1 className="mt-3 text-4xl font-bold tracking-tight text-mastilo sm:text-5xl lg:text-6xl">
-            {t("drop.shop.allCases")}
+            {t("drop.shop.customTitle")}
           </h1>
           <p className="mt-3 text-mastilo/70">
             {/* 1 proizvod · 2 proizvoda · 5 proizvoda — mnozina po jeziku */}
@@ -451,42 +296,33 @@ export default function Shop() {
           )}
         </div>
 
-        <div className="grid gap-10 lg:grid-cols-[240px_1fr] lg:gap-14">
-          <Sidebar
-            sort={sort}
-            setSort={setSort}
-            selected={selected}
-            toggleCollection={toggleCollection}
-            collectionsOpen={collectionsOpen}
-            setCollectionsOpen={setCollectionsOpen}
-            collectionList={collectionList}
-          />
-
-          <div>
-          {/* Prekidac "samo nove" — stoji iznad spiska, vidi se odmah */}
+        <div>
+          {/* Prekidac "samo nove" — na sredini, iznad spiska */}
           {newCount > 0 && (
-            <button
-              type="button"
-              onClick={() => setOnlyNew((v) => !v)}
-              aria-pressed={onlyNew}
-              className={`mb-6 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-[12px] font-bold uppercase tracking-[0.12em] transition-all duration-200 ${
-                onlyNew
-                  ? "border-zelena bg-zelena text-teget shadow-[0_8px_22px_-8px_rgba(150,255,0,0.8)]"
-                  : "border-mastilo/20 text-mastilo hover:border-zelena hover:text-ledena-ink"
-              }`}
-            >
-              <span
-                aria-hidden="true"
-                className={`h-2 w-2 rounded-full ${onlyNew ? "bg-teget" : "bg-zelena"}`}
-              />
-              {t("drop.shop.onlyNew", { n: newCount })}
-            </button>
+            <div className="mb-8 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setOnlyNew((v) => !v)}
+                aria-pressed={onlyNew}
+                className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-[12px] font-bold uppercase tracking-[0.12em] transition-all duration-200 ${
+                  onlyNew
+                    ? "border-zelena bg-zelena text-teget shadow-[0_8px_22px_-8px_rgba(150,255,0,0.8)]"
+                    : "border-mastilo/20 text-mastilo hover:border-zelena hover:text-ledena-ink"
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`h-2 w-2 rounded-full ${onlyNew ? "bg-teget" : "bg-zelena"}`}
+                />
+                {t("drop.shop.onlyNew", { n: newCount })}
+              </button>
+            </div>
           )}
 
-          {/* Grid — key okida re-animaciju pri promeni filtera */}
+          {/* Grid — key okida re-animaciju kad se spisak promeni */}
           <div
-            key={`${sort}-${selected.join(",")}-${onlyNew ? "n" : "a"}-${loading ? "l" : "r"}`}
-            className="grid grid-cols-2 gap-5 sm:grid-cols-3 xl:grid-cols-4"
+            key={`${onlyNew ? "n" : "a"}-${loading ? "l" : "r"}`}
+            className="mx-auto grid max-w-6xl grid-cols-2 gap-5 sm:grid-cols-3 sm:gap-7 xl:grid-cols-4"
           >
             {error && (
               <div className="col-span-full rounded-2xl border border-red-500/30 bg-red-500/5 p-6 text-sm text-red-300">
@@ -506,12 +342,9 @@ export default function Shop() {
                 <ShopCard key={item.id} item={item} index={i} />
               ))}
           </div>
-          </div>
         </div>
       </div>
       </section>
-      <CustomCase />
-       <TrivelaJourney />
     </>
   );
 }

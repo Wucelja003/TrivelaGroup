@@ -1,4 +1,3 @@
-
 @keyframes shop-fade-up {
   from {
     opacity: 0;
@@ -10,47 +9,47 @@
   }
 }
 
-@keyframes shop-side-in {
-  from {
-    opacity: 0;
-    transform: translateX(-18px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
+/* Ulazak kartice: jednom, odozdo. */
 .shop-anim {
   opacity: 0;
   animation: shop-fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.shop-side {
-  opacity: 0;
-  animation: shop-side-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+/*
+ * Lebdenje maskica.
+ *
+ * Stoji na UNUTRASNJEM omotacu kartice, ne na `.shop-anim` — obe animacije
+ * pomeraju transform, pa bi se na istom elementu gazile i ulazak bi nestao.
+ * Trajanje i kasnjenje postavlja ShopCard, da se ne klate sve u isti takt.
+ */
+@keyframes shop-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
 }
 
-/* Glatko otvaranje/zatvaranje dropdown-a */
-.shop-collapse {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.35s ease;
+.shop-float {
+  animation-name: shop-float;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform;
 }
-.shop-collapse.open {
-  grid-template-rows: 1fr;
-}
-.shop-collapse > div {
-  overflow: hidden;
+
+/* Pod kursorom stane — maskica koja beži je teža za klik. */
+.group:hover .shop-float {
+  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .shop-anim,
-  .shop-side {
+  .shop-anim {
     opacity: 1;
     animation: none;
   }
-  .shop-collapse {
-    transition: none;
+  .shop-float {
+    animation: none;
   }
 }
